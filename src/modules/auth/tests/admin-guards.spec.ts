@@ -36,6 +36,10 @@ describe('admin guards on resolvers', () => {
     }
   });
 
+  it('the media gallery is admin only', () => {
+    expect(guardsOf(MediaResolver, 'medias')).toEqual([GqlAdminAuthGuard]);
+  });
+
   it('adminMe needs an admin token, adminLogin is public', () => {
     expect(guardsOf(AdminAuthResolver, 'adminMe')).toEqual([GqlAdminAuthGuard]);
     expect(guardsOf(AdminAuthResolver, 'adminLogin')).toEqual([]);

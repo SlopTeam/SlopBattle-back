@@ -2,6 +2,7 @@ import {
   Args,
   Mutation,
   Parent,
+  Query,
   ResolveField,
   Resolver,
 } from '@nestjs/graphql';
@@ -14,6 +15,15 @@ import { mediaUrl } from './media.storage';
 @Resolver(() => Media)
 export class MediaResolver {
   constructor(private readonly mediaService: MediaService) {}
+
+  // shortcut: returns every media at once; add pagination when the gallery grows past a few hundred
+  @Admin()
+  @Query(() => [Media], {
+    description: 'Every uploaded image, newest first (back-office gallery)',
+  })
+  medias() {
+    return this.mediaService.findAll();
+  }
 
   @Admin()
   @Mutation(() => Media, {

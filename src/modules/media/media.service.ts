@@ -16,6 +16,14 @@ import {
 export class MediaService {
   constructor(private readonly em: EntityManager) {}
 
+  findAll() {
+    return this.em.find(
+      Media,
+      {},
+      { orderBy: [{ createdAt: 'desc' }, { id: 'desc' }] },
+    );
+  }
+
   async upload({ data, mimeType }: UploadMediaInput) {
     const format = MEDIA_FORMATS[mimeType as MediaType];
     const bytes = Buffer.from(data, 'base64');
