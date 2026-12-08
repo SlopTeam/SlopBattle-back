@@ -5,7 +5,10 @@ import type { Media } from '../media.entity';
 
 describe('MediaResolver', () => {
   let resolver: MediaResolver;
-  const service = { upload: jest.fn<(...args: any[]) => any>() };
+  const service = {
+    upload: jest.fn<(...args: any[]) => any>(),
+    findAll: jest.fn<(...args: any[]) => any>(),
+  };
 
   beforeEach(() => {
     jest.resetAllMocks();
@@ -22,6 +25,12 @@ describe('MediaResolver', () => {
     service.upload.mockResolvedValue(media);
     await expect(resolver.uploadMedia(input)).resolves.toBe(media);
     expect(service.upload).toHaveBeenCalledWith(input);
+  });
+
+  it('medias delegates to findAll', async () => {
+    const list = [{ id: 2 }, { id: 1 }];
+    service.findAll.mockResolvedValue(list);
+    await expect(resolver.medias()).resolves.toBe(list);
   });
 
   it('url prefixes the key with PUBLIC_URL, without doubling the slash', () => {

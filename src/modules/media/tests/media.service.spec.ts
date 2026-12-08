@@ -18,6 +18,7 @@ describe('MediaService', () => {
   let service: MediaService;
   let dir: string;
   const em = {
+    find: jest.fn<(...args: any[]) => any>(),
     create: jest.fn<(...args: any[]) => any>(),
     flush: jest.fn<(...args: any[]) => any>(),
   };
@@ -53,6 +54,16 @@ describe('MediaService', () => {
     });
     expect(em.flush).toHaveBeenCalledTimes(1);
     await expect(readFile(join(dir, media.key))).resolves.toEqual(bytes);
+  });
+
+  it('findAll lists the newest media first', async () => {
+    em.find.mockResolvedValue([]);
+    await service.findAll();
+    expect(em.find).toHaveBeenCalledWith(
+      Media,
+      {},
+      { orderBy: [{ createdAt: 'desc' }, { id: 'desc' }] },
+    );
   });
 
   it('rejects a file that is not the announced format', async () => {
