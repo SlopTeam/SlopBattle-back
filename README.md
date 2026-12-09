@@ -40,6 +40,15 @@ npm run build
 npm run admin:create -- admin@example.com 'un-mot-de-passe-solide'
 ```
 
+## Initialiser les raretés
+
+```bash
+npm run build
+npm run db:seed
+```
+
+Idempotent : les raretés existantes (retrouvées par nom) sont mises à jour, jamais dupliquées.
+
 ## Migrations
 
 ```bash
