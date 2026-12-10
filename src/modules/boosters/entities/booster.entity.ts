@@ -36,4 +36,9 @@ export class BoosterEntity extends BaseEntity {
     @Field(() => Boolean)
     @Property({ type: 'boolean' })
     isActive!: boolean;
+
+    /** Pity goal: once a player opened this many packs, the next one is "maxed". Null = no pity. */
+    @Field(() => Int, { nullable: true })
+    @Property({ type: 'number', nullable: true })
+    pityGoal?: number | null;
 }

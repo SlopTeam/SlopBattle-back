@@ -1,5 +1,6 @@
 import { applyDecorators, UseGuards } from '@nestjs/common';
 import { GqlAdminAuthGuard } from '../guards/gql-admin-auth.guard';
+import { GqlAdminOrDevGuard } from '../guards/gql-admin-or-dev.guard';
 import { GqlPlayerOrAdminAuthGuard } from '../guards/gql-player-or-admin-auth.guard';
 import { GqlJwtAuthGuard } from '../guards/gql-jwt-auth.guard';
 
@@ -12,3 +13,6 @@ export const PlayerOrAdmin = () =>
 
 export const Player = () =>
   applyDecorators(UseGuards(GqlJwtAuthGuard));
+
+/** Admin only, but open without login when NODE_ENV=development. */
+export const AdminOrDev = () => applyDecorators(UseGuards(GqlAdminOrDevGuard));
