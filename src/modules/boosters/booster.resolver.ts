@@ -20,7 +20,16 @@ import {
   UpdateBoosterRarityInput,
 } from './dto/booster-rarity.inputs';
 import { BoosterService } from './booster.service';
-import { Admin, PlayerOrAdmin } from '../auth/decorators/admin.decorator';
+import {
+  Admin,
+  AdminOrDev,
+  Player,
+  PlayerOrAdmin,
+} from '../auth/decorators/admin.decorator';
+import { CurrentUser } from '../auth/decorators/current-user.decorator';
+import type { AuthenticatedUser } from '../user/interface/authenticated-user.interface';
+import { BoosterDraw } from './models/booster-draw.model';
+import { DrawOptionsInput } from './dto/draw-options.input';
 
 @Resolver(() => BoosterEntity)
 export class BoosterResolver {
@@ -110,5 +119,26 @@ export class BoosterResolver {
   @Mutation(() => Boolean)
   removeRarityFromBooster(@Args('id', { type: () => ID }) id: number) {
     return this.service.removeRarity(id);
+  }
+
+  /** Pays, draws and stores the cards server-side; the client only receives the result. */
+  @Player()
+  @Mutation(() => BoosterDraw)
+  openBooster(
+    @CurrentUser() user: AuthenticatedUser,
+    @Args('boosterId', { type: () => ID }) boosterId: number,
+  ) {
+    return this.service.openBooster(user.id, boosterId);
+  }
+
+  /** Test draw for admins (no login in development): seed replay and forcing, no payment and nothing stored. */
+  @AdminOrDev()
+  @Query(() => BoosterDraw)
+  drawBooster(
+    @Args('boosterId', { type: () => ID }) boosterId: number,
+    @Args('options', { type: () => DrawOptionsInput, nullable: true })
+    options?: DrawOptionsInput,
+  ) {
+    return this.service.drawBooster(boosterId, options);
   }
 }

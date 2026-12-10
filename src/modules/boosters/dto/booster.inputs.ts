@@ -4,6 +4,7 @@ import {
   IsDate,
   IsInt,
   IsNotEmpty,
+  IsOptional,
   IsString,
   Min,
 } from 'class-validator';
@@ -49,6 +50,12 @@ export class CreateBoosterInput {
   @Field()
   @IsBoolean()
   isActive!: boolean;
+
+  @Field(() => Int, { nullable: true })
+  @IsOptional()
+  @IsInt()
+  @Min(1)
+  pityGoal?: number | null;
 }
 
 @InputType()
