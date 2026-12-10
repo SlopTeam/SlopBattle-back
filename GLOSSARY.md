@@ -61,7 +61,7 @@ _Avoid_: Pack, paquet
 _Avoid_: Shop, magasin, store
 
 **Taux de drop**:
-Probabilité d'obtenir une **Rareté**, ou une **Carte** précise, en ouvrant un **Booster**. Chaque **Rareté** d'un **Booster** doit avoir un taux de drop. Si une **Carte** du **Booster** a le sien, il remplace celui de sa **Rareté**.
+Probabilité d'obtenir une **Rareté**, ou une **Carte** précise, en ouvrant un **Booster**. Chaque **Rareté** d'un **Booster** doit avoir un taux de drop. Si une **Carte** du **Booster** a le sien, il remplace celui de sa **Rareté**. Il s'exprime en millièmes (0 à 1000, 1000 = 100 %) et la somme des taux des **Raretés** d'un **Booster** vaut 1000.
 _Avoid_: Drop rate, probabilité, loot rate
 
 **Carte en vedette**:

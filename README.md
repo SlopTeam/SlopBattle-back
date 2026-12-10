@@ -40,12 +40,16 @@ npm run build
 npm run admin:create -- admin@example.com 'un-mot-de-passe-solide'
 ```
 
-## Initialiser les raretés
+## Initialiser le catalogue (seed)
 
 ```bash
 npm run build
 npm run db:seed
 ```
+
+`db:seed` prepare une base neuve : Raretés, Catégories, Types, Cartes (sans image) et un Booster « Starter » achetable (100 Coins, fenêtre de disponibilité de maintenant à +1 an, recalculée à chaque exécution). `npm run db:seed:rarities` ne seed que les Raretés.
+
+Pour tester sans Google, `npm run db:seed:demo` crée un Joueur `demo@slopbattle.local` avec 1000 Coins et une Collection (dont un Doublon). Le mot de passe est lu dans `DEMO_USER_PASSWORD` (commande en échec s'il est absent), et la commande refuse de tourner si `NODE_ENV=production`. Lancer `db:seed` d'abord.
 
 Idempotent : les raretés existantes (retrouvées par nom) sont mises à jour, jamais dupliquées.
 
