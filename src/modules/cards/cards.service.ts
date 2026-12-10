@@ -8,10 +8,9 @@ import {
   CreateCardInput,
   UpdateCardInput,
 } from './dto/card.inputs';
+import { PaginationHelper } from '../shared/pagination.helper';
 
 const populate = ['categories', 'types', 'rarity', 'media'] as const;
-
-export const MAX_PAGE_SIZE = 100;
 
 // id last: rows with the same sort value keep a stable order across pages
 const orderBy: Record<CardSort, FindOptions<Card>['orderBy']> = {
@@ -32,11 +31,6 @@ function toImage({ mediaId, imageUrl }: UpdateCardInput) {
   return {};
 }
 
-// LIKE wildcards typed by the user are matched literally
-function escapeLike(text: string) {
-  return text.replace(/[\\%_]/g, '\\$&');
-}
-
 @Injectable()
 export class CardsService {
   constructor(private readonly em: EntityManager) {}
@@ -51,25 +45,18 @@ export class CardsService {
     pageSize: number,
     sort: CardSort,
   ): Promise<CardsPage> {
-    const size = Math.min(Math.max(pageSize, 1), MAX_PAGE_SIZE);
-    const current = Math.max(page, 1);
+    const window = PaginationHelper.pageWindow(page, pageSize);
     const [items, total] = await this.em.findAndCount(
       Card,
       this.toWhere(filter),
       {
         populate,
         orderBy: orderBy[sort],
-        limit: size,
-        offset: (current - 1) * size,
+        limit: window.limit,
+        offset: window.offset,
       },
     );
-    return {
-      items,
-      total,
-      page: current,
-      pageSize: size,
-      pageCount: Math.max(1, Math.ceil(total / size)),
-    };
+    return PaginationHelper.toPage(items, total, window);
   }
 
   // values inside one filter are OR-ed, different filters are AND-ed
@@ -77,7 +64,7 @@ export class CardsService {
     const where: FilterQuery<Card> = {};
     const search = filter?.search?.trim();
     if (search) {
-      where.title = { $ilike: `%${escapeLike(search)}%` };
+      where.title = { $ilike: `%${PaginationHelper.escapeLike(search)}%` };
     }
     if (filter?.rarityId != null) {
       where.rarity = filter.rarityId;
