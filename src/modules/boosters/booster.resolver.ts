@@ -35,10 +35,16 @@ import { DrawOptionsInput } from './dto/draw-options.input';
 export class BoosterResolver {
   constructor(private readonly service: BoosterService) {}
 
-  @PlayerOrAdmin()
+  @Admin()
   @Query(() => [BoosterEntity])
   boosters() {
     return this.service.findAll();
+  }
+
+  @PlayerOrAdmin()
+  @Query(() => [BoosterEntity])
+  availableBoosters() {
+    return this.service.findAvailable();
   }
 
   @PlayerOrAdmin()

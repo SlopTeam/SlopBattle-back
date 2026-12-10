@@ -60,7 +60,7 @@ npm run migration:up         # applique les migrations
 
 ```bash
 npm run test       # tests unitaires
-npm run test:e2e   # tests e2e
+npm run test:e2e   # tests e2e : API réelle sur la base <DB_NAME>_e2e (ou E2E_DB_NAME), vidée à chaque lancement
 npm run test:cov   # couverture
 npm run lint
 npm run format

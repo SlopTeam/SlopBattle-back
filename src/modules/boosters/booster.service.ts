@@ -39,6 +39,19 @@ export class BoosterService {
     return this.em.find(BoosterEntity, {});
   }
 
+  /** Boosters a player can buy: active, and `now` inside the availability window. */
+  findAvailable(now = new Date()) {
+    return this.em.find(
+      BoosterEntity,
+      {
+        isActive: true,
+        availableFrom: { $lte: now },
+        availableUntil: { $gte: now },
+      },
+      { orderBy: { price: 'asc', id: 'asc' } },
+    );
+  }
+
   findOne(id: number) {
     return this.em.findOneOrFail(BoosterEntity, id);
   }

@@ -2,12 +2,15 @@ import { jest } from '@jest/globals';
 import { MediaResolver } from '../media.resolver';
 import type { MediaService } from '../media.service';
 import type { Media } from '../media.entity';
+import { MediaSort } from '../models/medias-page.model';
 
 describe('MediaResolver', () => {
   let resolver: MediaResolver;
   const service = {
     upload: jest.fn<(...args: any[]) => any>(),
     findAll: jest.fn<(...args: any[]) => any>(),
+    remove: jest.fn<(...args: any[]) => any>(),
+    findPage: jest.fn<(...args: any[]) => any>(),
   };
 
   beforeEach(() => {
@@ -31,6 +34,27 @@ describe('MediaResolver', () => {
     const list = [{ id: 2 }, { id: 1 }];
     service.findAll.mockResolvedValue(list);
     await expect(resolver.medias()).resolves.toBe(list);
+  });
+
+  it('deleteMedia delegates to remove', async () => {
+    service.remove.mockResolvedValue(true);
+    await expect(resolver.deleteMedia(4)).resolves.toBe(true);
+    expect(service.remove).toHaveBeenCalledWith(4);
+  });
+
+  it('mediasPage forwards filter, page, size and sort to findPage', async () => {
+    const filter = { search: 'sahur', unused: true };
+    const page = { items: [], total: 0, page: 2, pageSize: 10, pageCount: 1 };
+    service.findPage.mockResolvedValue(page);
+    await expect(
+      resolver.mediasPage(filter, 2, 10, MediaSort.OLDEST),
+    ).resolves.toBe(page);
+    expect(service.findPage).toHaveBeenCalledWith(
+      filter,
+      2,
+      10,
+      MediaSort.OLDEST,
+    );
   });
 
   it('url prefixes the key with PUBLIC_URL, without doubling the slash', () => {
