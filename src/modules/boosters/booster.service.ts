@@ -6,16 +6,11 @@ import {
 import { EntityManager, LockMode } from '@mikro-orm/postgresql';
 import { User } from '../user/entities/user.entity';
 import { UserCardsEntity } from '../user-cards/entities/user-cards.entity';
-import { drawPack, newSeed, seededRng } from './draw';
+import { drawPack, newSeed, seededRng } from './draw.helper';
+import { CHAD_RARITY_ID, GUARANTEED_LAST_MIN_PACK_SIZE } from './booster.constants';
 import { UserBoosterPityEntity } from './entities/user-booster-pity.entity';
 import { BoosterDraw } from './models/booster-draw.model';
 import { DrawOptionsInput } from './dto/draw-options.input';
-
-const cardPopulate = ['categories', 'types', 'rarity', 'media'] as const;
-/** Packs of at least this many cards end with a card of rarity >= Chad (by sortOrder). */
-const GUARANTEED_LAST_MIN_PACK_SIZE = 5;
-/** Chad: minimum rarity of the guaranteed last card, and of every card of a maxed pack. */
-const CHAD_RARITY_ID = 4;
 import { BoosterEntity } from './entities/booster.entity';
 import { BoosterCardsEntity } from './entities/booster-cards.entity';
 import { BoosterRarityEntity } from './entities/booster-rarity.entity';
@@ -30,6 +25,8 @@ import {
   AddRarityToBoosterInput,
   UpdateBoosterRarityInput,
 } from './dto/booster-rarity.inputs';
+
+const cardPopulate = ['categories', 'types', 'rarity', 'media'] as const;
 
 @Injectable()
 export class BoosterService {

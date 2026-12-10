@@ -1,4 +1,4 @@
-import { drawCards, drawPack, newSeed, seededRng, weightedPick } from '../draw';
+import { drawCards, drawPack, newSeed, seededRng, weightedPick } from '../draw.helper';
 
 describe('weightedPick', () => {
   const items = [

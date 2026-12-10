@@ -1,10 +1,10 @@
 import { createHash, randomBytes, randomInt } from 'node:crypto';
-
-/** Returns an integer in [0, max). Default is the CSPRNG; the engine uses seededRng(random seed) so a draw can be replayed. */
-export type Rng = (max: number) => number;
+import { Rng } from './interfaces/rng.interface';
 
 /** Random draw id; replaying with it gives back the same draw. */
-export const newSeed = () => randomBytes(8).toString('hex');
+export function newSeed(): string {
+  return randomBytes(8).toString('hex');
+}
 
 /** Deterministic Rng from a seed: the n-th call hashes `seed:n`. Modulo bias ~ max/2^48, negligible. */
 export function seededRng(seed: string): Rng {
