@@ -8,7 +8,7 @@ import {
   CreateCardInput,
   UpdateCardInput,
 } from './dto/card.inputs';
-import { escapeLike, pageWindow, toPage } from '../pagination';
+import { PaginationHelper } from '../shared/pagination.helper';
 
 const populate = ['categories', 'types', 'rarity', 'media'] as const;
 
@@ -45,7 +45,7 @@ export class CardsService {
     pageSize: number,
     sort: CardSort,
   ): Promise<CardsPage> {
-    const window = pageWindow(page, pageSize);
+    const window = PaginationHelper.pageWindow(page, pageSize);
     const [items, total] = await this.em.findAndCount(
       Card,
       this.toWhere(filter),
@@ -56,7 +56,7 @@ export class CardsService {
         offset: window.offset,
       },
     );
-    return toPage(items, total, window);
+    return PaginationHelper.toPage(items, total, window);
   }
 
   // values inside one filter are OR-ed, different filters are AND-ed
@@ -64,7 +64,7 @@ export class CardsService {
     const where: FilterQuery<Card> = {};
     const search = filter?.search?.trim();
     if (search) {
-      where.title = { $ilike: `%${escapeLike(search)}%` };
+      where.title = { $ilike: `%${PaginationHelper.escapeLike(search)}%` };
     }
     if (filter?.rarityId != null) {
       where.rarity = filter.rarityId;

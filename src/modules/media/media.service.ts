@@ -9,7 +9,7 @@ import {
 import { EntityManager } from '@mikro-orm/postgresql';
 import type { FilterQuery, FindOptions } from '@mikro-orm/core';
 import { Card } from '../cards/card.entity';
-import { escapeLike, pageWindow, toPage } from '../pagination';
+import { PaginationHelper } from '../shared/pagination.helper';
 import { Media } from './media.entity';
 import { MediaFilterInput, UploadMediaInput } from './dto/media.inputs';
 import { MediaSort, MediasPage } from './models/medias-page.model';
@@ -31,7 +31,7 @@ function toWhere(filter?: MediaFilterInput): FilterQuery<Media> {
   const where: FilterQuery<Media> = {};
   const search = filter?.search?.trim();
   if (search) {
-    const pattern = `%${escapeLike(search)}%`;
+    const pattern = `%${PaginationHelper.escapeLike(search)}%`;
     where.$or = [
       { name: { $ilike: pattern } },
       { cards: { $some: { title: { $ilike: pattern } } } },
@@ -57,13 +57,13 @@ export class MediaService {
     pageSize: number,
     sort: MediaSort,
   ): Promise<MediasPage> {
-    const window = pageWindow(page, pageSize);
+    const window = PaginationHelper.pageWindow(page, pageSize);
     const [items, total] = await this.em.findAndCount(Media, toWhere(filter), {
       orderBy: orderBy[sort],
       limit: window.limit,
       offset: window.offset,
     });
-    return toPage(items, total, window);
+    return PaginationHelper.toPage(items, total, window);
   }
 
   async upload({ data, mimeType, name }: UploadMediaInput) {
