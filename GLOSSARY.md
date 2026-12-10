@@ -56,6 +56,10 @@ _Avoid_: Duplicate, copie
 Pochette de **Cartes** achetée avec des **Coins**, disponible sur une fenêtre de dates et activable ou non. Il n'est achetable que s'il est actif et si la date du jour est dans sa fenêtre de disponibilité.
 _Avoid_: Pack, paquet
 
+**Boutique**:
+Écran où un **Joueur** consulte les **Boosters** achetables, leur prix en **Coins** et leurs **Taux de drop**. Accessible depuis le header et la page d'accueil. Dans la maquette, il s'intitule « Ouvrir un booster ».
+_Avoid_: Shop, magasin, store
+
 **Taux de drop**:
 Probabilité d'obtenir une **Rareté**, ou une **Carte** précise, en ouvrant un **Booster**. Chaque **Rareté** d'un **Booster** doit avoir un taux de drop. Si une **Carte** du **Booster** a le sien, il remplace celui de sa **Rareté**.
 _Avoid_: Drop rate, probabilité, loot rate
