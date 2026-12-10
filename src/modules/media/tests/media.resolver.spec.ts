@@ -8,6 +8,8 @@ describe('MediaResolver', () => {
   const service = {
     upload: jest.fn<(...args: any[]) => any>(),
     findAll: jest.fn<(...args: any[]) => any>(),
+    remove: jest.fn<(...args: any[]) => any>(),
+    countCards: jest.fn<(...args: any[]) => any>(),
   };
 
   beforeEach(() => {
@@ -31,6 +33,18 @@ describe('MediaResolver', () => {
     const list = [{ id: 2 }, { id: 1 }];
     service.findAll.mockResolvedValue(list);
     await expect(resolver.medias()).resolves.toBe(list);
+  });
+
+  it('deleteMedia delegates to remove', async () => {
+    service.remove.mockResolvedValue(true);
+    await expect(resolver.deleteMedia(4)).resolves.toBe(true);
+    expect(service.remove).toHaveBeenCalledWith(4);
+  });
+
+  it('cardCount delegates to countCards', async () => {
+    service.countCards.mockResolvedValue(3);
+    await expect(resolver.cardCount({ id: 5 } as Media)).resolves.toBe(3);
+    expect(service.countCards).toHaveBeenCalledWith(5);
   });
 
   it('url prefixes the key with PUBLIC_URL, without doubling the slash', () => {
