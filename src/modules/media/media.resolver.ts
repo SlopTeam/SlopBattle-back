@@ -1,5 +1,7 @@
 import {
   Args,
+  ID,
+  Int,
   Mutation,
   Parent,
   Query,
@@ -32,6 +34,20 @@ export class MediaResolver {
   })
   uploadMedia(@Args('input') input: UploadMediaInput) {
     return this.mediaService.upload(input);
+  }
+
+  @Admin()
+  @Mutation(() => Boolean, {
+    description: 'Deletes an image and its file; refused while a card uses it',
+  })
+  deleteMedia(@Args('id', { type: () => ID }) id: number) {
+    return this.mediaService.remove(id);
+  }
+
+  // shortcut: one count query per media (N+1); batch it with a DataLoader if the gallery gets slow
+  @ResolveField(() => Int, { description: 'Number of cards using this image' })
+  cardCount(@Parent() media: Media) {
+    return this.mediaService.countCards(media.id);
   }
 
   @ResolveField(() => String)

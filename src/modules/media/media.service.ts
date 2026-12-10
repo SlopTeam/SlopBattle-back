@@ -1,8 +1,13 @@
 import { randomUUID } from 'node:crypto';
 import { mkdir, rm, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
-import { BadRequestException, Injectable } from '@nestjs/common';
+import {
+  BadRequestException,
+  ConflictException,
+  Injectable,
+} from '@nestjs/common';
 import { EntityManager } from '@mikro-orm/postgresql';
+import { Card } from '../cards/card.entity';
 import { Media } from './media.entity';
 import { UploadMediaInput } from './dto/media.inputs';
 import {
@@ -53,5 +58,24 @@ export class MediaService {
       throw error;
     }
     return media;
+  }
+
+  countCards(id: number) {
+    return this.em.count(Card, { media: id });
+  }
+
+  // shortcut: check then delete is not atomic; a card linked in between loses its image (FK set null). Lock the row if admins ever race on this
+  async remove(id: number) {
+    const media = await this.em.findOneOrFail(Media, id);
+    const cards = await this.em.find(Card, { media: id });
+    if (cards.length > 0) {
+      throw new ConflictException(
+        `Image utilisée par : ${cards.map((card) => card.title).join(', ')}.`,
+      );
+    }
+    await this.em.nativeDelete(Media, id);
+    // row first: a failed rm only leaves a stray file, never a row without its file
+    await rm(join(uploadDir(), media.key), { force: true });
+    return true;
   }
 }

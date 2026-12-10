@@ -1,9 +1,10 @@
 import { jest } from '@jest/globals';
-import { mkdtemp, readdir, readFile, rm } from 'node:fs/promises';
+import { mkdtemp, readdir, readFile, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { MediaService } from '../media.service';
 import { Media } from '../media.entity';
+import { Card } from '../../cards/card.entity';
 import { MAX_MEDIA_SIZE } from '../media.storage';
 
 const PNG = Buffer.from('89504e470d0a1a0a0000000d49484452', 'hex');
@@ -21,6 +22,9 @@ describe('MediaService', () => {
     find: jest.fn<(...args: any[]) => any>(),
     create: jest.fn<(...args: any[]) => any>(),
     flush: jest.fn<(...args: any[]) => any>(),
+    findOneOrFail: jest.fn<(...args: any[]) => any>(),
+    nativeDelete: jest.fn<(...args: any[]) => any>(),
+    count: jest.fn<(...args: any[]) => any>(),
   };
 
   beforeEach(async () => {
@@ -101,5 +105,34 @@ describe('MediaService', () => {
       service.upload({ data: PNG.toString('base64'), mimeType: 'image/png' }),
     ).rejects.toThrow('db down');
     await expect(readdir(dir)).resolves.toEqual([]);
+  });
+
+  it('remove deletes an unused media row and its file', async () => {
+    await writeFile(join(dir, 'a.png'), PNG);
+    em.findOneOrFail.mockResolvedValue({ id: 3, key: 'a.png' });
+    em.find.mockResolvedValue([]);
+
+    await expect(service.remove(3)).resolves.toBe(true);
+    expect(em.find).toHaveBeenCalledWith(Card, { media: 3 });
+    expect(em.nativeDelete).toHaveBeenCalledWith(Media, 3);
+    await expect(readdir(dir)).resolves.toEqual([]);
+  });
+
+  it('remove refuses a media used by cards and names them', async () => {
+    await writeFile(join(dir, 'a.png'), PNG);
+    em.findOneOrFail.mockResolvedValue({ id: 3, key: 'a.png' });
+    em.find.mockResolvedValue([{ title: 'Skibidi' }, { title: 'Rizz' }]);
+
+    await expect(service.remove(3)).rejects.toThrow(
+      'Image utilisée par : Skibidi, Rizz.',
+    );
+    expect(em.nativeDelete).not.toHaveBeenCalled();
+    await expect(readdir(dir)).resolves.toEqual(['a.png']);
+  });
+
+  it('countCards counts the cards using the media', async () => {
+    em.count.mockResolvedValue(2);
+    await expect(service.countCards(3)).resolves.toBe(2);
+    expect(em.count).toHaveBeenCalledWith(Card, { media: 3 });
   });
 });
