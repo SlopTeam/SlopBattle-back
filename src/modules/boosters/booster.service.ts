@@ -32,6 +32,11 @@ const cardPopulate = ['categories', 'types', 'rarity', 'media'] as const;
 export class BoosterService {
   constructor(private readonly em: EntityManager) {}
 
+  async findPity(userId: number) {
+    const rows = await this.em.find(UserBoosterPityEntity, { user: userId });
+    return rows.map((row) => ({ boosterId: row.booster.id, packsOpened: row.packsOpened }));
+  }
+
   findAll() {
     return this.em.find(BoosterEntity, {});
   }
