@@ -6,6 +6,8 @@ import { CardCollection } from "./models/card-collection.model";
 import { CardsFilterInput } from "../cards/dto/card.inputs";
 import { Card } from "../cards/card.entity";
 
+const cardPopulate = ['card.categories', 'card.types', 'card.rarity', 'card.media'] as const;
+
 @Injectable()
 export class UserCardsService {
     constructor(
@@ -25,13 +27,17 @@ export class UserCardsService {
             where.types = { id: { $in: filter.typeIds } };
         }
         const hasFilter = Object.keys(where).length > 0;
-        const userCards = await this.repo.find({ user: userId, ...(hasFilter ? { card: where } : {}) });
+        const userCards = await this.repo.find(
+            { user: userId, ...(hasFilter ? { card: where } : {}) },
+            { populate: cardPopulate },
+        );
         const collection = {
             userId: userId,
             cards: userCards.map(uc => ({
                 cardId: uc.card.id,
                 quantity: uc.quantity,
                 firstObtainedAt: uc.firstObtainedAt,
+                card: uc.card,
             })),
         };
         return collection;

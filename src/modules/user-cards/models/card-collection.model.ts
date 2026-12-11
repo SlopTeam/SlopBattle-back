@@ -1,4 +1,5 @@
 import { ObjectType, Field, ID } from "@nestjs/graphql";
+import { Card } from "../../cards/card.entity";
 
 @ObjectType()
 export class CardCollection {
@@ -19,4 +20,7 @@ class CollectionCard {
 
     @Field()
     firstObtainedAt: Date;
+
+    @Field(() => Card)
+    card: Card;
 }
