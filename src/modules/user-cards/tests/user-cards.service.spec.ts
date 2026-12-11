@@ -22,15 +22,19 @@ describe('UserCardsService', () => {
   describe('findCollectionByUserId', () => {
     it('maps the user cards to a collection', async () => {
       const date = new Date();
+      const card = { id: 2, title: 'Tung' };
       repo.find.mockResolvedValue([
-        { card: { id: 2 }, quantity: 3, firstObtainedAt: date },
+        { card, quantity: 3, firstObtainedAt: date },
       ]);
 
       await expect(service.findCollectionByUserId(1)).resolves.toEqual({
         userId: 1,
-        cards: [{ cardId: 2, quantity: 3, firstObtainedAt: date }],
+        cards: [{ cardId: 2, quantity: 3, firstObtainedAt: date, card }],
       });
-      expect(repo.find).toHaveBeenCalledWith({ user: 1 });
+      expect(repo.find).toHaveBeenCalledWith(
+        { user: 1 },
+        { populate: ['card.categories', 'card.types', 'card.rarity', 'card.media'] },
+      );
     });
 
     it('applies the cards filter on the card relation', async () => {
@@ -42,14 +46,17 @@ describe('UserCardsService', () => {
         typeIds: [5],
       } as any);
 
-      expect(repo.find).toHaveBeenCalledWith({
-        user: 1,
-        card: {
-          rarity: 2,
-          categories: { id: { $in: [3, 4] } },
-          types: { id: { $in: [5] } },
+      expect(repo.find).toHaveBeenCalledWith(
+        {
+          user: 1,
+          card: {
+            rarity: 2,
+            categories: { id: { $in: [3, 4] } },
+            types: { id: { $in: [5] } },
+          },
         },
-      });
+        expect.anything(),
+      );
     });
 
     it('ignores empty filter values', async () => {
@@ -57,7 +64,7 @@ describe('UserCardsService', () => {
 
       await service.findCollectionByUserId(1, { categoryIds: [], typeIds: [] } as any);
 
-      expect(repo.find).toHaveBeenCalledWith({ user: 1 });
+      expect(repo.find).toHaveBeenCalledWith({ user: 1 }, expect.anything());
     });
 
     it('returns an empty list when the user owns nothing', async () => {
