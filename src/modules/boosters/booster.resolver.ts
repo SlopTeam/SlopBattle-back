@@ -29,6 +29,7 @@ import {
 import { CurrentUser } from '../auth/decorators/current-user.decorator';
 import type { AuthenticatedUser } from '../user/interface/authenticated-user.interface';
 import { BoosterDraw } from './models/booster-draw.model';
+import { BoosterPity } from './models/booster-pity.model';
 import { DrawOptionsInput } from './dto/draw-options.input';
 
 @Resolver(() => BoosterEntity)
@@ -45,6 +46,13 @@ export class BoosterResolver {
   @Query(() => [BoosterEntity])
   availableBoosters() {
     return this.service.findAvailable();
+  }
+
+  /** The player's pity progress, one row per booster they opened; a booster without a row is at 0. */
+  @Player()
+  @Query(() => [BoosterPity])
+  myBoosterPity(@CurrentUser() user: AuthenticatedUser) {
+    return this.service.findPity(user.id);
   }
 
   @PlayerOrAdmin()

@@ -1,6 +1,7 @@
 import { jest } from '@jest/globals';
 import { BoosterService } from '../booster.service';
 import { BoosterEntity } from '../entities/booster.entity';
+import { UserBoosterPityEntity } from '../entities/user-booster-pity.entity';
 
 describe('BoosterService', () => {
   let service: BoosterService;
@@ -11,6 +12,12 @@ describe('BoosterService', () => {
   beforeEach(() => {
     jest.resetAllMocks();
     service = new BoosterService(em as any);
+  });
+
+  it('findPity returns the player progress per booster', async () => {
+    em.find.mockResolvedValue([{ booster: { id: 3 }, packsOpened: 4 }]);
+    await expect(service.findPity(7)).resolves.toEqual([{ boosterId: 3, packsOpened: 4 }]);
+    expect(em.find).toHaveBeenCalledWith(UserBoosterPityEntity, { user: 7 });
   });
 
   it('findAll returns every booster', async () => {
